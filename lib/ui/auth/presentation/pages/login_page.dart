@@ -1,11 +1,11 @@
 
-import 'package:face_punch/core/constants/app_images.dart';
-import 'package:face_punch/ui/auth/presentation/pages/signupScreen.dart';
-import '../../../../core/theme/colors.dart';
-import '../../../../core/widget/otp_box_widget.dart';
-import '../controllers/auth_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:face_punch/core/constants/app_images.dart';
+import 'package:face_punch/core/theme/colors.dart';
+import 'package:face_punch/core/widget/otp_box_widget.dart';
+import 'package:face_punch/ui/auth/presentation/pages/signupScreen.dart';
+import '../controllers/auth_controller.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -15,305 +15,254 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final controller = AuthController();
+  final _controller = AuthController();
   final _scrollController = ScrollController();
+  final _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(() {
+      if (_focusNode.hasFocus) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_scrollController.hasClients) {
+            _scrollController.animateTo(
+              _scrollController.position.maxScrollExtent,
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInOut,
+            );
+          }
+        });
+      }
+    });
+  }
 
   @override
   void dispose() {
-    controller.dispose();
+    _focusNode.dispose();
+    _controller.dispose();
     _scrollController.dispose();
     super.dispose();
   }
 
-  void _scrollToField() {
-    Future.delayed(const Duration(milliseconds: 300), () {
-      if (!_scrollController.hasClients) return;
-
-      _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-      );
-    });
+  Future<void> _onRegister() async {
+    final res = await Navigator.push<Map<String, dynamic>>(
+      context,
+      MaterialPageRoute(builder: (_) => const SignupScreen()),
+    );
+    if (res != null) _controller.setVerifyByRegister(res);
   }
-
-  void getFinalOtp(String otp) => controller.setOtp(otp);
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.of(context).viewInsets.bottom > 10) {
-      _scrollToField();
-    }
+    final screenHeight = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      resizeToAvoidBottomInset: true,
-      backgroundColor: const Color(0xffF5F7FF),
+      backgroundColor: const Color(0xFFF5F7FF),
       body: AnimatedBuilder(
-        animation: controller,
-        builder: (context, _) {
-          return Stack(
-            children: [
-              Container(
-                height: MediaQuery.of(context).size.height * .42,
-                decoration: BoxDecoration(
-                  color: primaryAppColor,
-                  borderRadius: const BorderRadius.only(
-                    bottomLeft: Radius.circular(40),
-                    bottomRight: Radius.circular(40),
-                  ),
-                ),
+        animation: _controller,
+        builder: (context, _) => Stack(
+          children: [
+            // Top background banner
+            Container(
+              height: screenHeight * 0.42,
+              decoration: BoxDecoration(
+                color: primaryAppColor,
+                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(40)),
               ),
-              Positioned(
-                top: -40,
-                right: -30,
-                child: _circle(160, .08),
-              ),
-              Positioned(
-                top: 60,
-                left: -50,
-                child: _circle(140, .05),
-              ),
-              SafeArea(
-                child: SingleChildScrollView(
-                  controller: _scrollController,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 20,
-                  ),
-                  child: Column(
-                    children: [
-                      Container(
-                        height: 240,
-                        width: 240,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: .15),
-                          borderRadius: BorderRadius.circular(28),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: .2),
-                          ),
-                        ),
-                        child: Image.asset(
-                          AppImages.loginImage,
-                          height: 240,
-                        ),
+            ),
+            // Body Content
+            SafeArea(
+              child: SingleChildScrollView(
+                controller: _scrollController,
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                child: Column(
+                  children: [
+                    // Logo Banner
+                    Container(
+                      height: 240,
+                      width: 240,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(28),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
                       ),
-                      const SizedBox(height: 18),
-                      Container(
-                        padding: const EdgeInsets.all(24),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(32),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: .08),
-                              blurRadius: 30,
-                              offset: const Offset(0, 10),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(28),
+                        child: Image.asset(AppImages.loginImage, fit: BoxFit.contain),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+
+                    // Login Card
+                    Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(32),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.08),
+                            blurRadius: 30,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Welcome Back 👋',
+                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            _controller.showOtp ? 'Verify your mobile number' : 'Login with mobile number',
+                            style: const TextStyle(fontSize: 14, color: Colors.grey),
+                          ),
+                          const SizedBox(height: 20),
+
+                          // Animated Form Content (Mobile / OTP)
+                          AnimatedCrossFade(
+                            duration: const Duration(milliseconds: 300),
+                            crossFadeState: _controller.showOtp ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+                            firstChild: CustomTextField(
+                              controller: _controller.mobileController,
+                              focusNode: _focusNode,
+                              hintText: 'Enter mobile number',
+                              prefixIcon: Icons.phone_android,
+                              keyboardType: TextInputType.phone,
+                              maxLength: 10,
+                              showCountryCode: true,
+                              textInputAction: TextInputAction.done,
+                              onSubmitted: (_) => !_controller.isLoading ? _controller.sendOtp(context) : null,
                             ),
-                          ],
-                        ),
-                        child: Column(
-                          children: [
-                            const Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                'Welcome Back 👋',
-                                style: TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xff1E293B),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            const Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                'Login with mobile number',
-                                style: TextStyle(color: Colors.grey),
-                              ),
-                            ),
-                            const SizedBox(height: 20),
-                            if (!controller.showOtp)
-                              CustomTextField(
-                                controller: controller.mobileController,
-                                hintText: 'Enter mobile number',
-                                prefixIcon: Icons.phone_android,
-                                keyboardType: TextInputType.phone,
-                                maxLength: 10,
-                                showCountryCode: true,
-                              ),
-                            if (controller.showOtp) ...[
-                              Row(
-                                mainAxisAlignment:
-                                MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    'OTP sent to +91 ${controller.mobileController.text}',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.grey,
-                                    ),
-                                  ),
-                                  GestureDetector(
-                                    onTap: () => controller.sendOtp(context),
-                                    child: Text(
-                                      'Resend',
-                                      style: TextStyle(
-                                        color: primaryButtonColor,
-                                        fontWeight: FontWeight.w500,
+                            secondChild: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        'OTP sent to +91 ${_controller.mobileController.text}',
+                                        style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              OtpBoxWidget(
-                                index: 4,
-                                callBack: getFinalOtp,
-                                otp: controller.otp,
-                              ),
-                              const SizedBox(height: 12),
-                              const Row(
-                                children: [
-                                  Icon(
-                                    Icons.lock_outline,
-                                    size: 18,
-                                    color: Colors.grey,
-                                  ),
-                                  SizedBox(width: 8),
-                                  Text(
-                                    'Enter OTP',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.grey,
+                                    GestureDetector(
+                                      onTap: () => _controller.sendOtp(context),
+                                      child: Text(
+                                        'Resend OTP',
+                                        style: TextStyle(color: primaryButtonColor, fontWeight: FontWeight.w600, fontSize: 13),
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                            const SizedBox(height: 12),
-                            SizedBox(
-                              width: double.infinity,
-                              height: 46,
-                              child: ElevatedButton(
-                                onPressed: controller.isLoading
-                                    ? null
-                                    : () {
-                                  controller.showOtp
-                                      ? controller.verifyOtp(context)
-                                      : controller.sendOtp(context);
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  elevation: 0,
-                                  backgroundColor: primaryButtonColor,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(18),
-                                  ),
+                                  ],
                                 ),
-                                child: controller.isLoading
-                                    ? const SizedBox(
-                                  height: 22,
-                                  width: 22,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
+                                const SizedBox(height: 12),
+                                OtpBoxWidget(
+                                  index: 4,
+                                  callBack: (otp) => _controller.setOtp(otp),
+                                  otp: _controller.otp,
+                                ),
+                                const SizedBox(height: 12),
+                                const Row(
+                                  children: [
+                                    Icon(Icons.lock_outline, size: 16, color: Colors.grey),
+                                    SizedBox(width: 6),
+                                    Text('Enter 4-digit OTP code', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+
+                          // Action Button
+                          SizedBox(
+                            width: double.infinity,
+                            height: 48,
+                            child: ElevatedButton(
+                              onPressed: _controller.isLoading
+                                  ? null
+                                  : () => _controller.showOtp ? _controller.verifyOtp(context) : _controller.sendOtp(context),
+                              style: ElevatedButton.styleFrom(
+                                elevation: 0,
+                                backgroundColor: primaryButtonColor,
+                                disabledBackgroundColor: primaryButtonColor.withValues(alpha: 0.6),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                              ),
+                              child: _controller.isLoading
+                                  ? const SizedBox(
+                                      height: 22,
+                                      width: 22,
+                                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                    )
+                                  : Text(
+                                      _controller.showOtp ? 'Verify OTP' : 'Send OTP',
+                                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
+                                    ),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+
+                          // Footer Link
+                          _controller.showOtp
+                              ? Center(
+                                  child: GestureDetector(
+                                    onTap: _controller.changeNo,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(Icons.edit_outlined, size: 16, color: primaryButtonColor),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          'Change Mobile Number',
+                                          style: TextStyle(color: primaryButtonColor, fontWeight: FontWeight.w600, fontSize: 14),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 )
-                                    : Text(
-                                  controller.showOtp
-                                      ? 'Verify OTP'
-                                      : 'Send OTP',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 30),
-                            if (controller.showOtp)
-                              GestureDetector(
-                                onTap: controller.changeNo,
-                                child: const Text(
-                                  'Change Mobile Number',
-                                  style: TextStyle(
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              )
-                            else
-                              Row(
-                                children: [
-                                  Text(
-                                    "Don't have an account",
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: Colors.black.withValues(alpha: .85),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 20),
-                                  InkWell(
-                                    onTap: () async {
-                                      final value = await Navigator.of(context)
-                                          .push<Map<String, dynamic>>(
-                                        MaterialPageRoute(
-                                          builder: (_) => const SignupScreen(),
+                              : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text("Don't have an account?", style: TextStyle(fontSize: 14, color: Colors.black.withValues(alpha: 0.7))),
+                                    const SizedBox(width: 8),
+                                    InkWell(
+                                      onTap: _onRegister,
+                                      borderRadius: BorderRadius.circular(4),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                        child: Text(
+                                          'Register',
+                                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: primaryButtonColor),
                                         ),
-                                      );
-
-                                      if (value != null) {
-                                        controller.setVerifyByRegister(value);
-                                      }
-                                    },
-                                    child: Text(
-                                      'Register',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600,
-                                        color: primaryButtonColor,
                                       ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                          ],
-                        ),
+                                  ],
+                                ),
+                        ],
                       ),
-                      const SizedBox(height: 26),
-                      const Text(
-                        'Need help ?',
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        '+91 8595633981',
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 26),
+
+                    // Support Text
+                    const Text('Need help ?', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Colors.grey)),
+                    const SizedBox(height: 4),
+                    const Text('+91 8595633981', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF1E293B))),
+                  ],
                 ),
               ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _circle(double size, double opacity) {
-    return Container(
-      height: size,
-      width: size,
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: opacity),
-        shape: BoxShape.circle,
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
+/// Standardized custom text field for authentication forms
 class CustomTextField extends StatelessWidget {
   final TextEditingController controller;
   final String hintText;
@@ -323,6 +272,9 @@ class CustomTextField extends StatelessWidget {
   final int? maxLength;
   final bool showCountryCode;
   final TextInputType keyboardType;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onSubmitted;
+  final FocusNode? focusNode;
 
   const CustomTextField({
     super.key,
@@ -334,56 +286,53 @@ class CustomTextField extends StatelessWidget {
     this.maxLength,
     this.showCountryCode = false,
     this.keyboardType = TextInputType.text,
+    this.textInputAction,
+    this.onSubmitted,
+    this.focusNode,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 58,
+      height: 56,
       decoration: BoxDecoration(
         color: Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.grey.shade300),
       ),
       child: TextField(
         controller: controller,
+        focusNode: focusNode,
         obscureText: obscureText,
         keyboardType: keyboardType,
-        inputFormatters: maxLength == null
-            ? null
-            : [LengthLimitingTextInputFormatter(maxLength)],
+        textInputAction: textInputAction,
+        onSubmitted: onSubmitted,
+        inputFormatters: [
+          if (keyboardType == TextInputType.phone) FilteringTextInputFormatter.digitsOnly,
+          if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
+        ],
         decoration: InputDecoration(
           counterText: '',
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(vertical: 18),
+          contentPadding: const EdgeInsets.symmetric(vertical: 16),
           prefixIcon: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(width: 14),
-              Icon(prefixIcon, color: Colors.grey, size: 22),
+              Icon(prefixIcon, color: Colors.grey.shade600, size: 22),
               if (showCountryCode) ...[
                 const SizedBox(width: 8),
-                const Text(
-                  '+91',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
-                  ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 10),
-                  child: Text('|', style: TextStyle(color: Colors.grey)),
+                const Text('+91', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.black87)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Text('|', style: TextStyle(color: Colors.grey.shade400)),
                 ),
               ],
             ],
           ),
           suffixIcon: suffixIcon,
           hintText: hintText,
-          hintStyle: TextStyle(
-            fontSize: 14,
-            color: Colors.grey.shade500,
-          ),
+          hintStyle: TextStyle(fontSize: 14, color: Colors.grey.shade500),
         ),
       ),
     );

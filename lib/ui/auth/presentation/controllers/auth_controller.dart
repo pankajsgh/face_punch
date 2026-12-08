@@ -18,7 +18,6 @@ class AuthController extends ChangeNotifier {
   String token = '';
 
   List<String> otp = [];
-
   bool showOtp = false;
   bool isLoading = false;
 
