@@ -4,24 +4,65 @@ import 'package:face_punch/core/models/employee_model.dart';
 import 'package:sqflite/sqflite.dart';
 
 class EmployeeRepository {
-  static Future<List<EmployeeModel>> getAllEmployees() async {
+  // Get all employees
+  static Future<List<EmployeeModel>> getAllEmployees({
+    required String companyId,
+  }) async {
     final db = await DatabaseConfig.database;
-    final res = await db.query(DatabaseTables.employees, orderBy: 'id DESC');
+
+    final res = await db.query(
+      DatabaseTables.employees,
+      where: 'company_id = ?',
+      whereArgs: [companyId],
+      orderBy: 'id DESC',
+    );
+
     return res.map((e) => EmployeeModel.fromMap(e)).toList();
   }
 
-  static Future<void> insertEmployee(EmployeeModel employee) async {
+  // Insert employee and generate employee code
+  static Future<int> insertEmployee(EmployeeModel employee) async {
     final db = await DatabaseConfig.database;
-    await db.insert(
+
+    return await db.transaction((txn) async {
+      final id = await txn.insert(
+        DatabaseTables.employees,
+        employee.toInsertMap(),
+        conflictAlgorithm: ConflictAlgorithm.abort,
+      );
+
+      await txn.update(
+        DatabaseTables.employees,
+        {'empl_Code': 'EMP0$id'},
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+
+      return id;
+    });
+  }
+
+  // Update employee
+  static Future<int> updateEmployee({
+    required int id,
+    required Map<String, String> data,
+  }) async {
+    final db = await DatabaseConfig.database;
+
+    return await db.update(
       DatabaseTables.employees,
-      employee.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
+      data,
+      where: 'id = ?',
+      whereArgs: [id],
+      conflictAlgorithm: ConflictAlgorithm.abort,
     );
   }
 
-  static Future<void> deleteEmployee(int id) async {
+  // Delete employee
+  static Future<int> deleteEmployee(int id) async {
     final db = await DatabaseConfig.database;
-    await db.delete(
+
+    return await db.delete(
       DatabaseTables.employees,
       where: 'id = ?',
       whereArgs: [id],

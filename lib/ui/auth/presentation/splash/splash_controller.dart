@@ -17,7 +17,7 @@ class SplashController extends ChangeNotifier {
 
     await Future.delayed(
       const Duration(
-        milliseconds: 800,
+        milliseconds: 400,
       ),
     );
 

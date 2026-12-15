@@ -1,28 +1,31 @@
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:photo_view/photo_view.dart';
 import '../constants/app_constants.dart';
 import '../widget/toast.dart';
 import 'package:flutter/foundation.dart';
 import 'dart:io';
 
-Future<bool> hasInternet() async {
-  try {
-    final client = HttpClient();
-    client.connectionTimeout = const Duration(seconds: 2);
-
-    final request = await client.getUrl(
-      Uri.parse('https://www.google.com'),
-    );
-
-    final response = await request.close();
-
-    client.close();
-
-    return response.statusCode == 200;
-  } catch (e) {
-    return false;
-  }
-}
+// Future<bool> hasInternet() async {
+//   try {
+//     final client = HttpClient();
+//     client.connectionTimeout = const Duration(seconds: 2);
+//
+//     final request = await client.getUrl(
+//       Uri.parse('https://www.google.com'),
+//     );
+//
+//     final response = await request.close();
+//
+//     client.close();
+//
+//     return response.statusCode == 200;
+//   } catch (e) {
+//     return false;
+//   }
+// }
 
 IconData getCatIcon(String cat) {
  try{
@@ -49,11 +52,63 @@ IconData getCatIcon(String cat) {
  return Icons.code_rounded;
 }
 
+Future<String> saveImageLocally(
+    {
+      required String imagePath,
+      required String id,
+      required String type,
+    }) async
+{
+  try {
+    if (imagePath.isEmpty) {
+      debugPrint('Image path is empty');
+      return '';
+    }
+
+    final sourceFile = File(imagePath);
+
+    if (!await sourceFile.exists()) {
+      debugPrint('Source image does not exist: $imagePath');
+      return '';
+    }
+
+// Get app documents directory
+    final directory = await getApplicationDocumentsDirectory();
+
+// Create employee_photos folder
+    final imageDirectory = Directory(
+      p.join(directory.path, type),
+    );
+
+    if (!await imageDirectory.exists()) {
+      await imageDirectory.create(recursive: true);
+    }
+
+// Generate unique filename
+    final extension = p.extension(imagePath);
+    final fileName =
+        '${id}_${DateTime.now().millisecondsSinceEpoch}$extension';
+
+    final savedPath = p.join(imageDirectory.path, fileName);
+
+// Copy image to permanent storage
+    final savedFile = await sourceFile.copy(savedPath);
+
+    debugPrint('Image saved successfully: ${savedFile.path}');
+
+    return savedFile.path;
+  } catch (e, stackTrace) {
+    debugPrint('Image save error: $e');
+    debugPrint('$stackTrace');
+    return '';
+  }
+}
+
 Set<String> _words(String text) => text.toLowerCase().trim().split(RegExp(r'\s+')).toSet();
 
-void showMessage(String message, ToastType info, { String? title}){
+void showMessage(String message, {ToastType? type = ToastType.info, String? title}){
   Toast.show(
-      type: info,
+      type: type?? ToastType.info,
       title: title,
       duration: Duration(milliseconds: 2000),
       message: message
@@ -150,93 +205,40 @@ String getInitials(String name) {
 Future<String> getDeviceId() async {
   try {
     final deviceInfo = DeviceInfoPlugin();
+    String deviceData = '';
 
     if (kIsWeb) {
       final result = await deviceInfo.webBrowserInfo;
-
-      final deviceId =
-          '${result.browserName}_'
-          '${result.platform}_'
-          '${result.userAgent}';
-
-      printLog('Web deviceId: $deviceId');
-
-      return deviceId;
-    }
-
-    if (Platform.isAndroid) {
+      deviceData = '${result.browserName}_${result.platform}_${result.userAgent}';
+    } else if (Platform.isAndroid) {
       final result = await deviceInfo.androidInfo;
-
-      final   deviceId = '${result.id}_${result.brand}_${result.type}_${result.product}_${result.model}_${result.product}_${result.display}_${result.host}';
-
-      printLog('Android deviceId: $deviceId');
-
-      return deviceId;
-    }
-
-    if (Platform.isIOS) {
+      deviceData = '${result.id}_${result.brand}_${result.model}';
+    } else if (Platform.isIOS) {
       final result = await deviceInfo.iosInfo;
-
-      final deviceId =
-          '${result.identifierForVendor}_'
-          '${result.model}_'
-          '${result.systemVersion}';
-
-      printLog('iOS deviceId: $deviceId');
-
-      return deviceId;
-    }
-
-
-    if (Platform.isWindows) {
+      deviceData = '${result.identifierForVendor}_${result.model}';
+    } else if (Platform.isWindows) {
       final result = await deviceInfo.windowsInfo;
-
-      final deviceId =
-          '${result.computerName}_'
-          '${result.productName}_'
-          '${result.displayVersion}_'
-          '${result.buildNumber}_'
-          '${result.registeredOwner}';
-
-      printLog('Windows deviceId: $deviceId');
-
-      return deviceId;
-    }
-
-
-    if (Platform.isMacOS) {
+      deviceData = '${result.deviceId}_${result.computerName}';
+    } else if (Platform.isMacOS) {
       final result = await deviceInfo.macOsInfo;
-
-      final deviceId =
-          '${result.computerName}_'
-          '${result.model}_'
-          '${result.osRelease}';
-
-      printLog('macOS deviceId: $deviceId');
-
-      return deviceId;
-    }
-
-    if (Platform.isLinux) {
+      deviceData = '${result.systemGUID}_${result.model}';
+    } else if (Platform.isLinux) {
       final result = await deviceInfo.linuxInfo;
-
-      final deviceId =
-          '${result.machineId}_'
-          '${result.name}_'
-          '${result.versionId}';
-
-      printLog('Linux deviceId: $deviceId');
-
-      return deviceId;
+      deviceData = '${result.machineId}_${result.name}';
     }
 
-    return '';
+    if (deviceData.isEmpty) return '';
+
+    final deviceId = deviceData;
+
+    printLog('Device ID: $deviceId');
+
+    return deviceId;
   } catch (e) {
     printLog('Failed to get device ID: $e');
     return '';
   }
 }
-
 
 
 void makeDebugGetRequest({required String url, required Map<String, dynamic> requestBody}) {
@@ -311,4 +313,47 @@ double getPercentage(int value, int total) {
   return double.parse(
     ((value / total) * 100).toStringAsFixed(1),
   );
+}
+
+showImageZoomQtr({required BuildContext context, required String url}) {
+  showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          insetPadding: const EdgeInsets.all(2.0),
+          child: Stack(
+            children: [
+              RotatedBox(
+                quarterTurns: 3,
+                child: PhotoView(
+                  imageProvider: NetworkImage(url),
+                ),
+              ),
+              Positioned(top: 6.0, right: 5.0, child: IconButton(
+                  onPressed: (){Navigator.pop(context);},
+                  icon: const Icon(Icons.cancel_outlined, color: Colors.white, size: 30,)))
+            ],
+          ),
+        );
+      });
+}
+
+showImageZoom({required BuildContext context, required String url}) {
+  showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          insetPadding: const EdgeInsets.all(2.0),
+          child: Stack(
+            children: [
+              PhotoView(
+                imageProvider: NetworkImage(url),
+              ),
+              Positioned(top: 6.0, right: 5.0, child: IconButton(
+                  onPressed: (){Navigator.pop(context);},
+                  icon: const Icon(Icons.cancel_outlined, color: Colors.white, size: 30,)))
+            ],
+          ),
+        );
+      });
 }

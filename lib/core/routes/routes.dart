@@ -1,8 +1,8 @@
 
+import 'package:face_punch/ui/main/ui/main_dashboard.dart';
 import 'package:face_punch/ui/auth/presentation/pages/login_page.dart';
 import 'package:face_punch/ui/auth/presentation/splash/splashPage.dart';
 import 'package:face_punch/ui/dashboard/presentaion/dashboard.dart';
-import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 class Routes {
@@ -24,7 +24,7 @@ class Routes {
 
       case dashboard:
         return MaterialPageRoute(
-          builder: (_) => const DashboardPage(),
+          builder: (_) => const MainDashboardScreen(),
         );
 
       default:

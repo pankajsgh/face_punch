@@ -65,6 +65,8 @@ class AuthController extends ChangeNotifier {
       );
 
       if (res['error'] == true) {
+        print("this is good 4477");
+        print(res);
         tempId = res['uid']?.toString() ?? '';
         displayNo = res['mobile']?.toString() ?? '';
         showOtp = true;

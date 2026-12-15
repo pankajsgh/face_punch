@@ -2,6 +2,8 @@
 import 'package:face_punch/core/constants/app_images.dart';
 import 'package:face_punch/core/routes/routes.dart';
 import 'package:face_punch/core/theme/colors.dart';
+import 'package:face_punch/core/ulitls/utility.dart';
+import 'package:face_punch/core/vars/global_vars.dart';
 import 'package:face_punch/ui/auth/presentation/splash/splash_controller.dart';
 import 'package:flutter/material.dart';
 
@@ -57,6 +59,12 @@ class _SplashPageState extends State<SplashPage>
 
   // Check login and navigate
   Future<void> startAnimation() async {
+    var deviceId =await getDeviceId();
+    print("this is good");
+    print(deviceId);
+
+    GlobalVars.deviceId = deviceId;
+
     await controller.checkLogin();
 
     if (!mounted) return;

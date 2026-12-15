@@ -63,4 +63,6 @@ class SessionManager {
     final SharedPreferences prefs = await _prefs;
     return prefs.containsKey(_hadIntro);
   }
+
+  static Future<void> removeLogin() async {}
 }

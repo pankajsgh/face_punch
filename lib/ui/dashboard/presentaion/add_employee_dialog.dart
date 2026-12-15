@@ -1,3 +1,4 @@
+
 import 'package:face_punch/core/database/repositories/employee_repository.dart';
 import 'package:face_punch/core/models/employee_model.dart';
 import 'package:face_punch/core/theme/colors.dart';
@@ -7,7 +8,12 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AddEmployeeDialog extends StatefulWidget {
-  const AddEmployeeDialog({super.key});
+  final String companyId;
+
+  const AddEmployeeDialog({
+    super.key,
+    required this.companyId,
+  });
 
   @override
   State<AddEmployeeDialog> createState() => _AddEmployeeDialogState();
@@ -15,6 +21,7 @@ class AddEmployeeDialog extends StatefulWidget {
 
 class _AddEmployeeDialogState extends State<AddEmployeeDialog> {
   final _formKey = GlobalKey<FormState>();
+
   final nameController = TextEditingController();
   final mobileController = TextEditingController();
   final deptController = TextEditingController();
@@ -31,23 +38,32 @@ class _AddEmployeeDialogState extends State<AddEmployeeDialog> {
 
     try {
       final employee = EmployeeModel(
+        companyId: widget.companyId,
         name: nameController.text.trim(),
         mobile: mobileController.text.trim(),
-        department: deptController.text.trim().isEmpty ? 'General' : deptController.text.trim(),
-        designation: desigController.text.trim().isEmpty ? 'Staff' : desigController.text.trim(),
+        department: deptController.text.trim().isEmpty
+            ? 'General'
+            : deptController.text.trim(),
+        designation: desigController.text.trim().isEmpty
+            ? 'Staff'
+            : desigController.text.trim(),
       );
 
+      // Insert employee and automatically generate EMP ID
+      final employeeId =
       await EmployeeRepository.insertEmployee(employee);
 
+      if (!mounted) return;
+
       Toast.show(
-        message: "Employee added successfully!",
+        message: "Employee added successfully! ID: EMP$employeeId",
         type: ToastType.success,
       );
 
-      if (mounted) {
-        Navigator.pop(context, true);
-      }
+      Navigator.pop(context, true);
     } catch (e) {
+      if (!mounted) return;
+
       Toast.show(
         message: "Failed to add employee: $e",
         type: ToastType.error,
@@ -60,7 +76,6 @@ class _AddEmployeeDialogState extends State<AddEmployeeDialog> {
       }
     }
   }
-
   @override
   void dispose() {
     nameController.dispose();
@@ -73,7 +88,9 @@ class _AddEmployeeDialogState extends State<AddEmployeeDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
       backgroundColor: Colors.white,
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -95,20 +112,30 @@ class _AddEmployeeDialogState extends State<AddEmployeeDialog> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 20),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      size: 20,
+                    ),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
               ),
+
               const SizedBox(height: 12),
+
               _buildInput(
                 controller: nameController,
                 label: "Employee Name *",
                 hint: "Full Name",
                 icon: Icons.person_outline_rounded,
-                validator: (val) => val == null || val.trim().isEmpty ? "Name is required" : null,
+                validator: (val) =>
+                val == null || val.trim().isEmpty
+                    ? "Name is required"
+                    : null,
               ),
+
               const SizedBox(height: 12),
+
               _buildInput(
                 controller: mobileController,
                 label: "Mobile Number *",
@@ -119,23 +146,32 @@ class _AddEmployeeDialogState extends State<AddEmployeeDialog> {
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(10),
                 ],
-                validator: (val) => val == null || val.trim().length != 10 ? "Enter 10-digit mobile" : null,
+                validator: (val) =>
+                val == null || val.trim().length != 10
+                    ? "Enter 10-digit mobile"
+                    : null,
               ),
+
               const SizedBox(height: 12),
+
               _buildInput(
                 controller: deptController,
                 label: "Department",
                 hint: "e.g. Sales, IT, Ops",
                 icon: Icons.business_outlined,
               ),
+
               const SizedBox(height: 12),
+
               _buildInput(
                 controller: desigController,
                 label: "Designation",
                 hint: "e.g. Manager, Executive",
                 icon: Icons.work_outline_rounded,
               ),
+
               const SizedBox(height: 20),
+
               SizedBox(
                 width: double.infinity,
                 height: 46,
@@ -144,18 +180,26 @@ class _AddEmployeeDialogState extends State<AddEmployeeDialog> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primaryButtonColor,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   child: isLoading
                       ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                        )
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
                       : Text(
-                          "Save Employee",
-                          style: GoogleFonts.montserrat(fontSize: 14, fontWeight: FontWeight.w600),
-                        ),
+                    "Save Employee",
+                    style: GoogleFonts.montserrat(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -179,14 +223,24 @@ class _AddEmployeeDialogState extends State<AddEmployeeDialog> {
       keyboardType: keyboardType,
       inputFormatters: inputFormatters,
       validator: validator,
-      style: GoogleFonts.montserrat(fontSize: 13, color: const Color(0xff1E293B)),
+      style: GoogleFonts.montserrat(
+        fontSize: 13,
+        color: const Color(0xff1E293B),
+      ),
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        prefixIcon: Icon(icon, size: 18, color: const Color(0xff0D9488)),
+        prefixIcon: Icon(
+          icon,
+          size: 18,
+          color: const Color(0xff0D9488),
+        ),
         filled: true,
         fillColor: const Color(0xffF8FAFC),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: Colors.grey.shade300),
@@ -197,7 +251,10 @@ class _AddEmployeeDialogState extends State<AddEmployeeDialog> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: primaryButtonColor, width: 1.5),
+          borderSide: BorderSide(
+            color: primaryButtonColor,
+            width: 1.5,
+          ),
         ),
       ),
     );

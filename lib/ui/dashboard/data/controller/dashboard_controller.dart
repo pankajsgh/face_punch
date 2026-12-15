@@ -37,11 +37,16 @@ class DashboardController extends ChangeNotifier {
       }
     }
 
-    employees = await EmployeeRepository.getAllEmployees();
+    employees = await EmployeeRepository.getAllEmployees(companyId: GlobalVars.company.cid);
     attendanceList = await AttendanceRepository.getAllAttendance();
 
     isOffline = GlobalVars.isOffline;
     isLoading = false;
+    notifyListeners();
+
+  }
+
+  void update(){
     notifyListeners();
   }
 

@@ -125,3 +125,29 @@ final List<Map<String, dynamic>> categories = [
   {"title": "Approval", "icon": Icons.approval_rounded},
   {"title": "General", "icon": Icons.folder_rounded},
 ];
+
+
+Map<int, String> monthName = {
+  1: 'Jan',
+  2: 'Feb',
+  3 : 'Mar',
+  4 : 'Apr',
+  5 : 'May',
+  6 : 'June',
+  7 : 'July',
+  8 : 'Aug',
+  9 : 'Sept',
+  10: 'Oct',
+  11 : 'Nov',
+  12 : 'Dec',
+};
+
+Map<int, String> daysName = {
+  1: 'Mon',
+  2: 'Tue',
+  3 : 'Wed',
+  4 : 'Thur',
+  5 : 'Fri',
+  6 : 'Sat',
+  7 : 'Sun',
+};

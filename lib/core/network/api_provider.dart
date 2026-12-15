@@ -16,8 +16,8 @@ class ApiProvider {
   }
 
   static Future<Map<String, dynamic>> createServerRequest({
+    required Map<String, dynamic> requestBody,
     required String apiUrl,
-    Map<String, dynamic>? requestBody,
     bool isFormData = true,
   }) async {
     if (GlobalVars.isOffline) {
