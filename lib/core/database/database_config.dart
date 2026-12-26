@@ -143,7 +143,7 @@ class DatabaseConfig {
         },
         {
           'name': 'Vikas Kumar',
-          'company_id': 'COMP002',
+          'company_id': 'COMP001',
           'mobile': '9876543214',
           'department': 'Accounts',
           'designation': 'Accountant',
@@ -176,7 +176,7 @@ class DatabaseConfig {
         },
         {
           'name': 'Anjali Sharma',
-          'company_id': 'COMP002',
+          'company_id': 'COMP001',
           'mobile': '9876543217',
           'department': 'HR',
           'designation': 'HR Executive',
@@ -198,7 +198,7 @@ class DatabaseConfig {
         },
         {
           'name': 'Sneha Kapoor',
-          'company_id': 'COMP002',
+          'company_id': 'COMP001',
           'mobile': '9876543219',
           'department': 'Marketing',
           'designation': 'Marketing Manager',
@@ -220,7 +220,7 @@ class DatabaseConfig {
         },
         {
           'name': 'Pooja Verma',
-          'company_id': 'COMP002',
+          'company_id': 'COMP001',
           'mobile': '9876543221',
           'department': 'Accounts',
           'designation': 'Finance Executive',

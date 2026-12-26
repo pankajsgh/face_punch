@@ -42,9 +42,6 @@ class DashboardRepository {
     }
 
     final user = users.first;
-    print("this is godd44");
-    print(user);
-
     // Get companies belonging to this admin (or all companies if user matches)
     final companies = await db.query(
       DatabaseTables.companies,

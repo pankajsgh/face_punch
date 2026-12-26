@@ -1,6 +1,11 @@
+import 'dart:io';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:face_punch/core/theme/colors.dart';
+import 'package:face_punch/core/ulitls/utility.dart';
 import 'package:face_punch/ui/dashboard/presentaion/dashboard.dart';
 import 'package:flutter/material.dart';
+import 'package:path/path.dart';
 
 class EmployeeCard extends StatelessWidget {
   final String name;
@@ -8,6 +13,7 @@ class EmployeeCard extends StatelessWidget {
   final String department;
   final String mobile;
   final String status;
+  final String photo;
 
   const EmployeeCard({
     required this.name,
@@ -15,6 +21,7 @@ class EmployeeCard extends StatelessWidget {
     required this.department,
     required this.mobile,
     required this.status,
+    required this.photo,
   });
 
   @override
@@ -62,14 +69,14 @@ class EmployeeCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(13),
                   ),
                   child: Center(
-                    child: Text(
+                    child: photo.isEmpty? Text(
                       initial,
                       style: appTextStyle(
                         size: 20,
                         weight: FontWeight.w700,
                         color: primaryAppColor,
                       ),
-                    ),
+                    ):buildPhoto(photo, context),
                   ),
                 ),
                 const SizedBox(width: 11),
@@ -127,6 +134,50 @@ class EmployeeCard extends StatelessWidget {
     );
   }
 }
+
+Widget buildPhoto(String path, BuildContext context, {double size = 40}) {
+  if (path.isEmpty) {
+    return CircleAvatar(
+      radius: size / 2,
+      backgroundColor: const Color(0xFFE0F2F1),
+      child: Icon(Icons.person, color: Color(0xFF0F766E), size: size * .55),
+    );
+  }
+
+  final isNetwork =
+      path.startsWith('http://') || path.startsWith('https://');
+
+  return ClipRRect(
+    borderRadius: BorderRadiusGeometry.circular(8),
+    child: InkWell(
+      onTap: () => showImageZoomQtr(context: context, url: path),
+      child: isNetwork
+          ? CachedNetworkImage(
+        imageUrl: path,
+        height: size,
+        width: size,
+        fit: BoxFit.cover,
+        errorWidget: (_, __, ___) => Icon(
+          Icons.person,
+          color: Color(0xFF0F766E),
+          size: size * .4,
+        ),
+      )
+          : Image.file(
+        File(path),
+        height: size,
+        width: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Icon(
+          Icons.person,
+          color: Color(0xFF0F766E),
+          size: size * .4,
+        ),
+      ),
+    ),
+  );
+}
+
 
 // ATTENDANCE BADGE
 

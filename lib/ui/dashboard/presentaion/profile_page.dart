@@ -1,17 +1,12 @@
 
 import 'package:face_punch/core/routes/routes.dart';
 import 'package:face_punch/core/session/session_manager.dart';
+import 'package:face_punch/core/theme/colors.dart';
 import 'package:face_punch/core/vars/global_vars.dart';
 import 'package:face_punch/ui/dashboard/data/controller/dashboard_controller.dart';
 import 'package:face_punch/ui/dashboard/presentaion/edit_profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-
-const Color primaryColor = Color(0xff0F766E);
-const Color darkColor = Color(0xff134E4A);
-const Color mutedColor = Color(0xff64748B);
-const Color backgroundColor = Color(0xffF5F8F8);
-const Color borderColor = Color(0xffE8EEEE);
 
 TextStyle profileTextStyle({
   double size = 13,

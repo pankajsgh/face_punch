@@ -50,31 +50,6 @@ class DashboardController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> markEmployeeAttendance({
-    required EmployeeModel employee,
-    required String status,
-  }) async {
-    final now = DateTime.now();
-    final timeStr = "${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}";
-    final dateStr = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}";
-
-    final record = AttendanceModel(
-      employeeId: employee.id ?? 0,
-      employeeName: employee.name,
-      date: dateStr,
-      status: status,
-      checkInTime: timeStr,
-    );
-
-    final isMarked = await AttendanceRepository.markAttendance(record);
-    if (isMarked) {
-      print('Attendance marked successfully');
-    } else {
-      print('Attendance already marked for today');
-    }
-    await loadDashboardData();
-  }
-
   void toggleOfflineMode(bool value) {
     GlobalVars.isOffline = value;
     isOffline = value;

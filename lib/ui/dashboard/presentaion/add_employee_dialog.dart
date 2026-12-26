@@ -76,6 +76,7 @@ class _AddEmployeeDialogState extends State<AddEmployeeDialog> {
       }
     }
   }
+
   @override
   void dispose() {
     nameController.dispose();

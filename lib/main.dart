@@ -1,4 +1,6 @@
 
+import 'dart:io';
+
 import 'package:camera/camera.dart';
 import 'package:face_punch/core/database/database_config.dart';
 import 'package:face_punch/core/routes/routes.dart';
@@ -19,6 +21,11 @@ Future<void> main() async {
   cameras = await availableCameras();
 
   // DatabaseConfig.insertDummyData();
+  final db = await DatabaseConfig.database;
+
+  final dbSize = await File(db.path).length();
+
+  print('Database Size: ${dbSize / (1024 * 1024)} MB');
 
   runApp(const MyApp());
 }

@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 import 'package:camera/camera.dart';
+import 'package:face_punch/core/database/repositories/attendance_repository.dart';
 import 'package:face_punch/core/network/api_provider.dart';
 import 'package:face_punch/core/theme/colors.dart';
 import 'package:face_punch/core/ulitls/utility.dart';
 import 'package:face_punch/core/vars/global_vars.dart';
 import 'package:face_punch/core/widget/toast.dart';
 import 'package:face_punch/core/widget/widget_updater.dart';
-import 'package:face_punch/ui/face_recognition/data/attendance_local_storage.dart';
 import 'package:face_punch/ui/main/model/employee_photo_value_model.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -103,82 +103,6 @@ class _FaceDetectorExampleState extends State<AiDetectorExample> {
     }
   }
 
-  // void addEmployeeAttendance(BuildContext context, File imageFile, String employeeId) async {
-  //   isPunchAttendance = true;
-  //   bool isConnected = await hasInternet();
-  //   if(!isConnected){
-  //     isPunchAttendance = false;
-  //     showMessage("No Internet Connection", type:  ToastType.error);
-  //     return;
-  //   }
-  //
-  //   updateWidget.update();
-  //   Map<String, dynamic> requestBody = {};
-  //   requestBody['uid'] = employeeId;
-  //   requestBody['login_id'] = GlobalVars.userId;
-  //   requestBody['device_id'] = GlobalVars.deviceId;
-  //   requestBody['App_Version'] = GlobalVars.appVersion;
-  //   requestBody['latitude']= "${currentLatLong!.latitude}";
-  //   requestBody['longitude']= "${currentLatLong!.longitude}";
-  //
-  //   Map<String, dynamic> data ={};
-  //
-  //   if(GlobalVars.isOffline)
-  //     {
-  //       // data = await ApiProvider.getDummyAttendanceResponse(employeeId);
-  //     } else {
-  //       // data = await ApiProvider.createAttendanceEmploy(requestBody);
-  //   }
-  //
-  //   if (data.isEmpty) {
-  //     showMessage("Internet Error", type: ToastType.error);
-  //     Future.delayed(Duration(milliseconds: 800), (){
-  //       isPunchAttendance = false;
-  //       updateWidget.update();
-  //     });
-  //     return;
-  //   }
-  //   if(data["error"]==true)
-  //   {
-  //     data["name"] =  "${data["name"]} \n (${data["empl_Code"]})";
-  //     lastPunchId = employeeId;
-  //
-  //     if(data["Photo"]!=null) {
-  //      punchInPhoto =  data["Photo"];
-  //     }
-  //
-  //     if(data["AttId"]!=null && data["AttType"]!=null){
-  //       XFile? xfile = await convertJpgToWebp(imageFile);
-  //          if(xfile!=null){
-  //         requestBody['photo'] = await mp.MultipartFile.fromFile(xfile.path, filename: xfile.path.split('/').last);
-  //       } else {
-  //         requestBody['photo'] = await mp.MultipartFile.fromFile(imageFile.path, filename: imageFile.path.split('/').last);
-  //       }
-  //
-  //       String imagePath ='';
-  //
-  //       if(GlobalVars.isOffline)
-  //         {
-  //           imagePath = await saveImageLocally(id: data["AttId"], imagePath:xfile!=null? xfile.path:imageFile.path, type: 'employee_attendance');
-  //         }
-  //
-  //       showAttendanceDialog(context, mapData:data, uploadImage: imagePath).then((value){
-  //         resetAll();
-  //       });
-  //     }
-  //
-  //   }  else {
-  //     if(data["msg"]!=null)
-  //       {
-  //         showMessage(data["msg"]);
-  //       }
-  //     isPunchAttendance = false;
-  //     updateWidget.update();
-  //   }
-  //   return null;
-  // }
-
-
 
   Future<void> addEmployeeAttendance(
       BuildContext context,
@@ -216,7 +140,7 @@ class _FaceDetectorExampleState extends State<AiDetectorExample> {
           type: 'employee_attendance',
         );
 
-        final result = await AttendanceLocalStorage.markAttendance(
+        final result = await AttendanceRepository.markAttendance(
           employeeId: int.parse(employeeId),
           employeeName: employeeName,
           designation: designation,
@@ -226,7 +150,7 @@ class _FaceDetectorExampleState extends State<AiDetectorExample> {
 
         data = {
           'error': true,
-          'name': '$employeeName (${result.employeeCode})',
+          'name': employeeName,
           'empl_Code': result.employeeCode,
           'AttId': result.id,
           'AttType': result.attType,
@@ -245,8 +169,7 @@ class _FaceDetectorExampleState extends State<AiDetectorExample> {
       }
 
       if (data['error'] == true) {
-        data['name'] =
-        '${data['name'] ?? employeeName} \n (${data['empl_Code'] ?? employeeId})';
+        data['name'] = '${data['name'] ?? employeeName} \n (${data['empl_Code'] ?? employeeId})';
 
         lastPunchId = employeeId;
 

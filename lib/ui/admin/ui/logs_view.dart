@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:face_punch/core/constants/app_constants.dart';
 import 'package:face_punch/core/database/repositories/attendance_repository.dart';
+import 'package:face_punch/core/database/repositories/employee_repository.dart';
 import 'package:face_punch/core/models/attendance_model.dart';
 import 'package:face_punch/core/ulitls/utility.dart';
 import 'package:face_punch/core/vars/global_vars.dart';
@@ -22,7 +23,6 @@ class LogsView extends StatefulWidget {
 
 class _LogsViewState extends State<LogsView> {
   final DateTime _today = DateTime.now();
-
   DateTime currentDate = DateTime.now();
 
   final WidgetUpdater stateUpdateWidget = WidgetUpdater();
@@ -84,12 +84,22 @@ class _LogsViewState extends State<LogsView> {
       setState(() => isLoading = true);
     }
 
+    final companyId = GlobalVars.company.cid;
+    final companyEmployees = companyId.isNotEmpty
+        ? await EmployeeRepository.getAllEmployees(companyId: companyId)
+        : [];
+    final companyEmpIds = companyEmployees.map((e) => e.id).whereType<int>().toSet();
+
     final allLogs = await AttendanceRepository.getAllAttendance();
 
     if (!mounted) return;
 
     final filteredLogs = allLogs.where((log) {
-      return log.date == formattedDate;
+      final matchesDate = log.date == formattedDate;
+      final matchesCompany = companyId.isEmpty ||
+          (log.employeeId != null && companyEmpIds.contains(log.employeeId));
+
+      return matchesDate && matchesCompany;
     }).toList();
 
     modelAttendanceLogs = ModelAttendanceLogs(
@@ -395,17 +405,7 @@ class _LogsViewState extends State<LogsView> {
             ],
           ),
         ),
-        if (user.isNotEmpty)
-          Flexible(
-            child: Text(
-              'By $user',
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 10,
-                color: muted,
-              ),
-            ),
-          ),
+
       ],
     );
   }
